@@ -1,0 +1,21 @@
+﻿using DAL.Enums;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace DAL.Entities
+{
+    public class Occasion
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public OccasionType OccasionType { get; set; }
+        public DateOnly StartDate { get; set; }
+        public DateOnly EndDate { get; set; }
+        public TimeOnly? CandleLightingTime { get; set; }
+        public TimeOnly? HavdalahTime { get; set; }
+
+    }
+}

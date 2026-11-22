@@ -1,0 +1,6 @@
+@ShabbatHosting.Api_HostAddress = http://localhost:5027
+
+GET {{ShabbatHosting.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
