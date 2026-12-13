@@ -1,5 +1,4 @@
 ﻿using DAL.Entities;
-using DAL.Filters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,11 +11,9 @@ namespace DAL.Repositories.Interfaces
     {
         Task<Offer?> GetOfferByIdAsync(int id);
         Task<List<Offer>> GetOffersByHostAsync(int hostId);
-
-        Task<List<Offer>> SearchOffersAsync(OfferSearchFilter filters);
+        Task<List<Offer>> GetAvailableOffersAsync(DateOnly fromDate);
         Task<bool> HostHasOfferForOccasionAsync(int hostId, int occasionId);
         Task<List<Offer>> AddOffersAsync(List<Offer> offers);
-
         Task<Offer> UpdateOfferAsync(Offer offer);
     }
 }
