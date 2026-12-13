@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using DAL.Entities;
 
 namespace DAL.Repositories.Interfaces
 {
-    internal interface IProfileTypeRepository
+    public interface IProfileTypeRepository
     {
+        Task<ProfileType?> GetByIdAsync(int id);
+        Task<List<ProfileType>> GetAllAsync();
+        Task<List<ProfileType>> GetForHostsAsync();
+        Task<List<ProfileType>> GetForGuestsAsync();
+        Task<ProfileType> AddAsync(ProfileType profileType);
+        Task<ProfileType?> UpdateAsync(ProfileType profileType);
+        Task<bool> DeleteAsync(int id);
     }
 }

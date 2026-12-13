@@ -11,7 +11,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 //==========sql server==============
 builder.Services.AddDbContext<ShabbatHostingDbContext>(
-    options =>options.UseSqlServer(
+    options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("SqlConnection")));
 
 var app = builder.Build();
