@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace DTO.ProfileType
 {
-    internal class ProfileTypeCreateDto
+    public class ProfileTypeCreateDto
     {
+        [Required]
+        [StringLength(80, MinimumLength = 2)]
+        public string Name { get; set; } = string.Empty;
+
+        public bool ForHost { get; set; }
+        public bool ForGuest { get; set; }
+        public bool IsFamily { get; set; }
     }
 }

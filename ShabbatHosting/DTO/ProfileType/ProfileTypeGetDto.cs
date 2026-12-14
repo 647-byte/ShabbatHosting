@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace DTO.ProfileType
+﻿namespace DTO.ProfileType
 {
-    internal class ProfileTypeGetDto
+    public class ProfileTypeGetDto
     {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public bool ForHost { get; set; }
+        public bool ForGuest { get; set; }
+        public bool IsFamily { get; set; }
     }
 }
