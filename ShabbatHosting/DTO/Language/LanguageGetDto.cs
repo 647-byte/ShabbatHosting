@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace DTO.Language
+﻿namespace DTO.Language
 {
-    internal class LanguageGetDto
+    public class LanguageGetDto
     {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 }
