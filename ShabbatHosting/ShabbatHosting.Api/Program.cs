@@ -1,4 +1,9 @@
+using BLL.Mapping;
+using BLL.Services;
+using BLL.Services.Interfaces;
 using DAL;
+using DAL.Repositories;
+using DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +18,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ShabbatHostingDbContext>(
     options =>options.UseSqlServer(
     builder.Configuration.GetConnectionString("SqlConnection")));
-
+//===============DAL====================
+builder.Services.AddScoped<IOccasionsRepository, OccasionsRepository>();
+//===============BLL====================
+builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
+builder.Services.AddScoped<IOccasionsService, OccasionsService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
