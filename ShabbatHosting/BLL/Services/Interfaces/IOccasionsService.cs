@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DTO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,9 @@ using System.Threading.Tasks;
 
 namespace BLL.Services.Interfaces
 {
-    internal interface IOccasionsService
+    public interface IOccasionsService
     {
+        Task<List<OccasionDto>> GetOccasionsAsync();
+        Task<OccasionDto?> GetOccasionByIdAsync(int id);
     }
 }
