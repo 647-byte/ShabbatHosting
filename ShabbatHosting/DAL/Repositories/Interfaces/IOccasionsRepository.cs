@@ -9,7 +9,7 @@ namespace DAL.Repositories.Interfaces
 {
     public interface IOccasionsRepository
     {
-        async Task<List<Occasion>> GetOccasionsAsync(Dateonly fromDate);
+        async Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate);
         async Task<Occasion> GetOccasionById(int id);
     }
 }

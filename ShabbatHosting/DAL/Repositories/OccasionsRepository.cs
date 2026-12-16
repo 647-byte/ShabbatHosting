@@ -8,16 +8,16 @@ using DAL.Entities;
 using DAL.Repositories.Interfaces;
 namespace DAL.Repositories
 {
-    public class OccasionsRepository:IOccasionsRepository;
+    public class OccasionsRepository:IOccasionsRepository
     {
         private ShabbatHostingDbContext context;
         public OccasionsRepository(ShabbatHostingDbContext context)
         {
             this.context = context;
         }
-        public async Task<List<Occasion>> GetOccasionsAsync(Dateonly fromDate)
+        public async Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate)
         {
-            return await context.Occasions.where(o=>o.StartDate>=fromDate).OrderBy(o => o.StartDate).ToListAsync();
+            return await context.Occasions.Where(o=>o.StartDate>=fromDate).OrderBy(o => o.StartDate).ToListAsync();
         }
         public async Task<Occasion> GetOccasionById(int id)
         {
