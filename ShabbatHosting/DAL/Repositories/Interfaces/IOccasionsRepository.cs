@@ -4,12 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DAL.Entities;
 namespace DAL.Repositories.Interfaces
 {
     public interface IOccasionsRepository
     {
-        async Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate);
-        async Task<Occasion> GetOccasionById(int id);
+        Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate);
+        Task<Occasion?> GetOccasionById(int id);
     }
 }
