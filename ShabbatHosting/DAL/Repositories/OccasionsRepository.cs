@@ -19,7 +19,7 @@ namespace DAL.Repositories
         {
             return await context.Occasions.Where(o=>o.StartDate>=fromDate).OrderBy(o => o.StartDate).ToListAsync();
         }
-        public async Task<Occasion?> GetOccasionById(int id)
+        public async Task<Occasion?> GetOccasionByIdAsync(int id)
         {
             return await context.Occasions.FirstOrDefaultAsync(o=>o.Id == id);
         }
