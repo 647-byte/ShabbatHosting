@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using BLL.Services.Interfaces;
 using DAL.Repositories.Interfaces;
-using DTO;
+using DTO.Occasions;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using DAL.Entities;
-using DTO;
+using DTO.Occasions;
 
 namespace BLL.Mapping
 {
