@@ -20,6 +20,7 @@ namespace DAL.Repositories
         {
             return await _dbContext.Offers
                 .Include(o => o.Occasion)
+                .Include(o => o.Host).ThenInclude(h => h.ProfileType)
                 .Include(o => o.Host).ThenInclude(h => h.City)
                 .FirstOrDefaultAsync(o => o.Id == id);
         }
