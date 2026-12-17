@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using DAL.Entities;
 using DTO.Occasions;
+using DTO.Offers;
 
 namespace BLL.Mapping
 {
@@ -14,6 +15,9 @@ namespace BLL.Mapping
         public MappingProfile() 
         {
             CreateMap<Occasion, OccasionDto>();
+            CreateMap<Offer,OfferDto>();
+            CreateMap<CreateOfferDto, Offer>();
+            CreateMap<UpdateOfferDto, Offer>();
         }
     }
 }
