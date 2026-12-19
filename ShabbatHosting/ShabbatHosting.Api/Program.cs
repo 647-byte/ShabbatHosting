@@ -1,4 +1,8 @@
+using BLL.Services;
+using BLL.Services.Interfaces;
 using DAL;
+using DAL.Repositories;
+using DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +17,10 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ShabbatHostingDbContext>(
     options =>options.UseSqlServer(
     builder.Configuration.GetConnectionString("SqlConnection")));
+
+//========== Repositories + Services ==============
+builder.Services.AddScoped<IFeedbackRepository, FeedbackRepository>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 
 var app = builder.Build();
 
