@@ -6,7 +6,8 @@ using System.Threading.Tasks;
 
 namespace DTO.Offers
 {
-    internal class UpdateOfferDto
+    public class UpdateOfferDto:OfferDetailsDto
     {
+
     }
 }

@@ -4,9 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DTO
+namespace DTO.Offers
 {
-    internal class CreateOfferDto
+    public class CreateOfferDto:OfferDetailsDto
     {
+        public List<int> OccasionIds { get; set; } = new();
     }
 }
