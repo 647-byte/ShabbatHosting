@@ -12,6 +12,7 @@ namespace DTO.Offers
         public string HostAboutMe { get; set; }
         public int? HostCityId { get; set; }
         public string HostCityName { get; set; }
+        public string? HostStreet { get; set; }
         public int? HostProfileTypeId { get; set; }
         public string HostProfileTypeName { get; set; }
         public int OccasionId { get; set; }
