@@ -1,5 +1,5 @@
 ﻿using BLL.Services.Interfaces;
-using DTO;
+using DTO.Occasions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
