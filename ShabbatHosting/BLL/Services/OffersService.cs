@@ -63,7 +63,7 @@ namespace BLL.Services
         {
             ValidateOfferDetails(dto);
             var occasionIds = dto.OccasionIds.Distinct().ToList();
-            if (dto.OccasionIds.Count == 0)
+            if (occasionIds.Count == 0)
             {
                 //לזרוק שגיאה שחייב לבחור לפחות מועד אחד
             }
@@ -129,6 +129,31 @@ namespace BLL.Services
             offer.UpdatedAt = DateTime.UtcNow;
             await _offersRepository.UpdateOfferAsync(offer);
             return _mapper.Map<OfferDto>(offer);
+        }
+        public async Task CancelOfferAsync(int id, int hostId)
+        {
+            var offer = await _offersRepository.GetOfferByIdAsync(id);
+            if (offer == null)
+            {
+                //לזרוק שגיאה שלא נמצאה ההצעה המבוקשת               
+            }
+            if (offer.HostId != hostId)
+            {
+                //לזרוק שגיאה שאין הרשאת גישה לבטל הצעה זו
+            }
+            if (offer.Status == OfferStatus.Cancelled)
+            {
+                //לזרוק שגיאה שההצעה כבר מבוטלת
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (offer.Occasion.StartDate < today)
+            {
+                //לא ניתן לבטל הצעה שהתאריך שלה כבר עבר
+            }
+            offer.Status = OfferStatus.Cancelled;
+            offer.UpdatedAt = DateTime.UtcNow;
+            // TODO: לסגור את הבקשות הפעילות על ההצעה (אחרי מיזוג הבקשות
+            await _offersRepository.UpdateOfferAsync(offer);
         }
     }
 }

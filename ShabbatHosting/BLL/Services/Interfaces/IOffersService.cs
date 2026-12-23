@@ -14,5 +14,6 @@ namespace BLL.Services.Interfaces
         Task<List<OfferDto>> GetAvailableOffersAsync();
         Task<List<OfferDto>> AddOffersAsync(int hostId, CreateOfferDto dto);
         Task<OfferDto> UpdateOfferAsync(int id, int hostId, UpdateOfferDto dto);
+        Task CancelOfferAsync(int id, int hostId);
     }
 }
