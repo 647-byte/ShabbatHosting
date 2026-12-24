@@ -13,7 +13,7 @@ namespace DAL.Repositories.Interfaces
     {
         Task<Request?> GetRequestByIdAsync(int id);
         Task<List<Request>> GetRequestsByGuestAsync(int guestId);
-        Task<List<Request>> GetRequestsByOfferAsync(int offerId);
+        Task<List<Request>> GetRequestsByOfferAsync(int offerId, int hostId);
         Task<List<Request>> GetOpenGeneralRequestsAsync(DateOnly fromDate);
         Task<List<Request>> GetApprovedRequestsByUserAsync(int userId);
         Task<List<Request>> AddRequestsAsync(List<Request> requests);

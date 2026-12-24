@@ -33,10 +33,10 @@ namespace DAL.Repositories
                 .OrderBy(r => r.Occasion.StartDate)
                 .ToListAsync();
         }
-        public async Task<List<Request>> GetRequestsByOfferAsync(int offerId)
+        public async Task<List<Request>> GetRequestsByOfferAsync(int offerId, int hostId)
         {
             return await _dbContext.Requests
-                .Where(r => r.OfferId == offerId)
+                .Where(r => r.OfferId == offerId && r.Offer!.HostId == hostId)
                 .Include(r => r.Guest).ThenInclude(g => g.City)
                 .Include(r => r.Guest).ThenInclude(g => g.ProfileType)
                 .Include(r => r.Occasion)
