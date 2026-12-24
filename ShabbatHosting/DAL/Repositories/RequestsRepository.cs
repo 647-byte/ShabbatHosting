@@ -11,14 +11,14 @@ namespace DAL.Repositories
 {
     public class RequestsRepository:IRequestsRepository
     {
-        private readonly ShabbatHostingDbContext _dbcontext;
-        public RequestsRepository(ShabbatHostingDbContext dbcontext)
+        private readonly ShabbatHostingDbContext _dbContext;
+        public RequestsRepository(ShabbatHostingDbContext dbContext)
         {
-            this._dbcontext = dbcontext;
+            this._dbContext = dbContext;
         }
         public async Task<Request?> GetRequestByIdAsync(int id)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Include(r => r.Guest)
                 .Include(r => r.Offer)
                 .Include(r => r.Occasion)
@@ -26,34 +26,38 @@ namespace DAL.Repositories
         }
         public async Task<List<Request>> GetRequestsByGuestAsync(int guestId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Where(r => r.GuestId == guestId)
-                .Include(r => r.Offer).ThenInclude(o => o.Host).ThenInclude(h=>h.City)
+                .Include(r => r.Offer).ThenInclude(o => o!.Host).ThenInclude(h=>h.City)
                 .Include(r => r.Occasion)
                 .OrderBy(r => r.Occasion.StartDate)
                 .ToListAsync();
         }
         public async Task<List<Request>> GetRequestsByOfferAsync(int offerId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Where(r => r.OfferId == offerId)
-                .Include(r => r.Guest)
+                .Include(r => r.Guest).ThenInclude(g => g.City)
+                .Include(r => r.Guest).ThenInclude(g => g.ProfileType)
+                .Include(r => r.Occasion)
+                .OrderBy(r => r.CreatedAt)
                 .ToListAsync();
         }
         public async Task<List<Request>> GetOpenGeneralRequestsAsync(DateOnly fromDate)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Include(r => r.Occasion)
                 .Include(r => r.Guest).ThenInclude(g => g.City)
                 .Include(r => r.Guest).ThenInclude(g => g.ProfileType)
                 .Where(r => r.Status == RequestStatus.Open
-                         && r.Occasion.StartDate >= fromDate)
+                         && r.Occasion.StartDate >= fromDate
+                         && r.OfferId == null)
                 .OrderBy(r => r.Occasion.StartDate)
                 .ToListAsync();
         }
         public async Task<List<Request>> GetApprovedRequestsByUserAsync(int userId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Where(r => r.Status == RequestStatus.Approved && (r.GuestId == userId || r.Offer!.HostId == userId))
                 .Include(r => r.Guest).ThenInclude(g=>g.City)
                 .Include(r => r.Offer).ThenInclude(o => o!.Host).ThenInclude(h => h.City)
@@ -63,26 +67,26 @@ namespace DAL.Repositories
         }
         public async Task<List<Request>> AddRequestsAsync(List<Request> requests)
         {
-            await _dbcontext.AddRangeAsync(requests);
-            await _dbcontext.SaveChangesAsync();
+            await _dbContext.AddRangeAsync(requests);
+            await _dbContext.SaveChangesAsync();
             return requests;
         }
         public async Task<Request> UpdateRequestAsync(Request request)
         {
-            _dbcontext.Update(request);
-            await _dbcontext.SaveChangesAsync();
+            _dbContext.Update(request);
+            await _dbContext.SaveChangesAsync();
             return request;
         }
         public async Task<List<Request>> GetActiveRequestsForOfferAsync(int offerId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Where(r => r.OfferId == offerId &&
                 (r.Status == RequestStatus.Pending || r.Status == RequestStatus.Invited))
                 .ToListAsync();
         }
         public async Task<List<Request>> GetActiveRequestsByGuestForOccasionAsync(int guestId, int occasionId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .Where(r => r.GuestId == guestId &&
                  r.OccasionId == occasionId &&
                  (r.Status == RequestStatus.Open || r.Status == RequestStatus.Invited || r.Status == RequestStatus.Pending))
@@ -90,13 +94,13 @@ namespace DAL.Repositories
         }
         public async Task<bool> GuestHasActiveRequestForOfferAsync(int guestId,int offerId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .AnyAsync(r => r.GuestId == guestId && r.OfferId == offerId &&
                 (r.Status == RequestStatus.Approved || r.Status == RequestStatus.Invited || r.Status == RequestStatus.Pending));
         }
         public async Task<bool> GuestHasOpenGeneralRequestAsync(int guestId, int occasionId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .AnyAsync(r => r.GuestId == guestId &&
                 r.OccasionId == occasionId &&
                 r.OfferId == null &&
@@ -104,14 +108,14 @@ namespace DAL.Repositories
         }
         public async Task<bool> GuestHasApprovedRequestForOccasionAsync(int guestId, int occasionId)
         {
-            return await _dbcontext.Requests
+            return await _dbContext.Requests
                 .AnyAsync(r => r.GuestId == guestId &&
                 r.OccasionId == occasionId &&
                 r.Status == RequestStatus.Approved);
         }
         public async Task SaveChangesAsync()
         {
-            await _dbcontext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync();
         }
     }
 }
