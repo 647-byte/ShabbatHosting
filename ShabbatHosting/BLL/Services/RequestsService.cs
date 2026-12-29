@@ -236,7 +236,70 @@ namespace BLL.Services
             return _mapper.Map<RequestDto>(invitation);
 
         }
-
-
+        public async Task ApproveAsync(int id, int userId)
+        {
+            var request=await _requestsRepository.GetRequestByIdAsync(id);
+            if (request == null)
+            {
+                //לזרוק שגיאה שהבקשה לא נמצאה
+            }
+            // מי רשאי לאשר: בקשה ממתינה - המארח, הזמנה - האורח
+            if (request.Status == RequestStatus.Pending)
+            {
+                if (request.Offer!.HostId != userId)
+                {
+                    //אין הרשאה, רק המארח יכול לאשר בקשה זו
+                }
+            }
+            else if (request.Status == RequestStatus.Invited)
+            {
+                if (request.GuestId != userId)
+                {
+                    //אין הרשאה, רק האורח יכול לאשר הזמנה זו
+                }
+            }
+            else
+            {
+                //לא ניתן לאשר בקשה זו
+            }
+            var offer = request.Offer;
+            if (offer.Status != OfferStatus.Open)
+            {
+                //ההצעה כבר תפוסה או בוטלה
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (request.Occasion.StartDate < today)
+            {
+                //המועד כבר עבר
+            }
+            // TODO: לבדוק שההצעה מקבלת את ההרכב של האורח
+            if (await _requestsRepository.GuestHasApprovedRequestForOccasionAsync(request.GuestId, request.OccasionId))
+            {
+                //לאורח כבר יש אירוח מאושר במועד זה
+            }
+            // סוגרים את שאר הבקשות הפעילות להצעה הזו
+            var otherOfferRequests = await _requestsRepository.GetActiveRequestsForOfferAsync(offer.Id);
+            foreach (var other in otherOfferRequests.Where(r => r.Id != request.Id))
+            {
+                other.Status = RequestStatus.Closed;
+                other.UpdatedAt = DateTime.UtcNow;
+            }
+            // סוגרים את שאר הבקשות הפעילות של האורח לאותו מועד, כולל הבקשה הכללית
+            var otherGuestRequests = await _requestsRepository
+                .GetActiveRequestsByGuestForOccasionAsync(request.GuestId, request.OccasionId);
+            foreach (var other in otherGuestRequests.Where(r => r.Id != request.Id))
+            {
+                other.Status = RequestStatus.Closed;
+                other.UpdatedAt = DateTime.UtcNow;
+            }
+            // מאשרים
+            request.Status = RequestStatus.Approved;
+            request.RespondedAt = DateTime.UtcNow;
+            request.UpdatedAt = DateTime.UtcNow;
+            offer.Status = OfferStatus.Booked;
+            offer.UpdatedAt = DateTime.UtcNow;
+            // שמירה אחת לכל השינויים יחד
+            await _requestsRepository.SaveChangesAsync();
         }
+    }
 }
