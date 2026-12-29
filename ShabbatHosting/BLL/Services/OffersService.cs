@@ -67,14 +67,19 @@ namespace BLL.Services
             {
                 //לזרוק שגיאה שחייב לבחור לפחות מועד אחד
             }
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            foreach (var occasionId in occasionIds)
+            var occasions = await _occasionsRepository.GetOccasionsByIdsAsync(occasionIds);
+            if (occasions.Count != occasionIds.Count)
             {
-                var occasion = await _occasionsRepository.GetOccasionByIdAsync(occasionId);
-                if (occasion == null)
-                {
-                    //לזרוק שגיאה שאין מועד כזה
-                }
+                //אחד המועדים לא נמצא
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var taken = await _offersRepository.GetOccasionIdsWithHostOffersAsync(hostId, occasionIds);
+            if (taken.Count > 0)
+            {
+                //כבר פרסמת הצעה לאחד המועדים
+            }
+            foreach (var occasion in occasions)
+            {
                 if (occasion.StartDate < today)
                 {
                     //לזרוק שגיאה שהתאריך של המועד כבר עבר
@@ -82,12 +87,7 @@ namespace BLL.Services
                 if (dto.HasSeudaShlishit && occasion.OccasionType == OccasionType.YomTov)
                 {
                     //לזרוק שגיאה שאין סעודה שלישית בחג שלא חל בשבת
-                }
-                bool existOffer = await _offersRepository.HostHasOfferForOccasionAsync(hostId,occasionId );
-                if (existOffer)
-                {
-                    //לזרוק שגיאה שכבר קיימת לו הצעה למועד זה
-                }                
+                }             
             }
             List<Offer> offers = new();
             foreach(var occasionId in occasionIds)

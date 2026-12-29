@@ -21,7 +21,6 @@ namespace DAL.Repositories.Interfaces
         Task<List<Request>> GetActiveRequestsForOfferAsync(int offerId);
         Task<List<Request>> GetActiveRequestsByGuestForOccasionAsync(int gusetId, int occasionId);
         Task<bool> GuestHasActiveRequestForOfferAsync(int guestId,int offerId);
-        Task<bool> GuestHasOpenGeneralRequestAsync(int guestId, int occasionId);
         Task<bool> GuestHasApprovedRequestForOccasionAsync(int guestId, int occasionId);
         Task<List<Request>> GetBlockingRequestsForGuestAsync(int guestId, List<int> occasionIds);
         Task SaveChangesAsync();
