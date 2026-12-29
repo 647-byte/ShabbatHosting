@@ -23,5 +23,11 @@ namespace DAL.Repositories
         {
             return await _dbContext.Occasions.FirstOrDefaultAsync(o=>o.Id == id);
         }
+        public async Task<List<Occasion>> GetOccasionsByIdsAsync(List<int> ids)
+        {
+            return await _dbContext.Occasions
+                .Where(o => ids.Contains(o.Id))
+                .ToListAsync();
+        }
     }
 }

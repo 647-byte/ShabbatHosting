@@ -1,24 +1,41 @@
-﻿using DAL.Enums;
+﻿using AutoMapper;
+using DAL.Entities;
+using DAL.Enums;
 using DAL.Repositories.Interfaces;
+using DTO.Offers;
+using DTO.Requests;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using DTO.Requests;
-
-using AutoMapper;
 
 namespace BLL.Services
 {
     public class RequestsService
     {
         private readonly IRequestsRepository _requestsRepository;
+        private readonly IOffersRepository _offersRepository;
+        private readonly IOccasionsRepository _occasionsRepository;
         private readonly IMapper _mapper;
-        public RequestsService(IRequestsRepository requestsRepository,IMapper mapper)
+        public RequestsService(IRequestsRepository requestsRepository,IMapper mapper,
+            IOffersRepository offersRepository,IOccasionsRepository occasionsRepository)
         {
             _requestsRepository = requestsRepository;
+            _offersRepository = offersRepository;
+            _occasionsRepository = occasionsRepository;
             _mapper = mapper;
+        }
+        private void ValidateRequestDetails(RequestDetailsDto dto)
+        {
+            if (!dto.WantsFridayNight && !dto.WantsSeudaShlishit && !dto.WantsShabbatDay)
+            {
+                //לזרוק שגיאה שחייב לבחור זמן אירוח אחד לפחות
+            }
+            if (dto.PeopleCount <= 0)
+            {
+                //לזרוק שגיאה שהכמות חייבת להיות לפחות 1
+            }
         }
         public async Task<RequestDto?> GetRequestByIdAsync(int id)
         {
@@ -47,12 +64,87 @@ namespace BLL.Services
             var requests = await _requestsRepository.GetApprovedRequestsByUserAsync(userId);
             return _mapper.Map<List<ApprovedHostingDto>>(requests);
         }
-        public async Task<List<RequestDto>> AddRequestsAsync(List<RequestDetailsDto> requests)
+        public async Task<List<RequestDto>> CreateGeneralRequestsAsync(int guestId, CreateGeneralRequestDto dto)
         {
-
+            ValidateRequestDetails(dto);
+            var occasionIds = dto.OccasionIds.Distinct().ToList();
+            if (occasionIds.Count == 0)
+            {
+                //לזרוק שגיאה שלא נבחר אף מועד לאירוח
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var occasions = await _occasionsRepository.GetOccasionsByIdsAsync(occasionIds);
+            if (occasions.Count != occasionIds.Count)
+            {
+                //לזרוק שגיאה שאחד המועדים לא נמצא
+            }
+            var blocking = await _requestsRepository.GetBlockingRequestsForGuestAsync(guestId, occasionIds);
+            foreach (var o in occasions)
+            {
+                if (o.StartDate < today)
+                {
+                    //לזרוק שגיאה שהתאריך של המוד כבר עבר
+                }
+                if (o.OccasionType == OccasionType.YomTov && dto.WantsSeudaShlishit)
+                {
+                    //לזרוק שגיאה שביום טוב אין סעודה שלישית
+                }
+            }
+            if (blocking.Count > 0) 
+            {
+                //כבר פרסמת בקשה עבור שבת זו או קיים לך אירוח מאושר לשבת זו
+            }
+            List<Request> requests = new();
+            foreach (var occasionId in occasionIds)
+            {
+                var request = _mapper.Map<Request>(dto);
+                request.Status = RequestStatus.Open;
+                request.GuestId = guestId;
+                request.OccasionId =occasionId;
+                requests.Add(request);
+            }
+            var saved = await _requestsRepository.AddRequestsAsync(requests);
+            return _mapper.Map<List<RequestDto>>(saved);
         }
-        public async Task<Request> UpdateRequestAsync(Request request)
+        public async Task<RequestDto> CreateRequestForOfferAsync(int guestId, CreateRequestForOfferDto dto)
         {
+            ValidateRequestDetails(dto);
+            var offer= await _offersRepository.GetOfferByIdAsync(dto.OfferId);
+            if (offer == null)
+            {
+                //ההצעה אינה נמצאת
+            }
+            if (offer.Status != OfferStatus.Open)
+            {
+                //ההצעה סגורה
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (offer.Occasion.StartDate < today)
+            {
+                //ההצעה אינה תקפה
+            }
+            if (dto.WantsSeudaShlishit && offer.Occasion.OccasionType == OccasionType.YomTov)
+            {
+                //לא קיימת סעודה שלישית ביום טוב
+            }
+            //if (!offer.GuestComposition.contain(dto.GuestComposition))
+            //{
+            //    //לזרוק שגיאה שלא ניתן שהרכב האירוח אינו מורשה
+            //}
+            if(await _requestsRepository.GuestHasActiveRequestForOfferAsync(guestId,dto.OfferId))
+            {
+                //כבר קיימת בקשה עבור הצעה זו
+            }
+            if(await _requestsRepository.GuestHasApprovedRequestForOccasionAsync(guestId,offer.OccasionId))
+            {
+                //כבר קיים לך אירוח מורשה אחר במועד זה
+            }
+            var request = _mapper.Map<Request>(dto);
+            request.GuestId = guestId;
+            request.OccasionId = offer.OccasionId;
+            request.Status = RequestStatus.Pending;
+            await _requestsRepository.AddRequestsAsync(new List<Request> { request });
+            return _mapper.Map<RequestDto>(request);
         }
     }
 }

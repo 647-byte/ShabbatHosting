@@ -98,20 +98,22 @@ namespace DAL.Repositories
                 .AnyAsync(r => r.GuestId == guestId && r.OfferId == offerId &&
                 (r.Status == RequestStatus.Approved || r.Status == RequestStatus.Invited || r.Status == RequestStatus.Pending));
         }
-        public async Task<bool> GuestHasOpenGeneralRequestAsync(int guestId, int occasionId)
-        {
-            return await _dbContext.Requests
-                .AnyAsync(r => r.GuestId == guestId &&
-                r.OccasionId == occasionId &&
-                r.OfferId == null &&
-                (r.Status == RequestStatus.Open));
-        }
+        
         public async Task<bool> GuestHasApprovedRequestForOccasionAsync(int guestId, int occasionId)
         {
             return await _dbContext.Requests
                 .AnyAsync(r => r.GuestId == guestId &&
                 r.OccasionId == occasionId &&
                 r.Status == RequestStatus.Approved);
+        }
+        public async Task<List<Request>> GetBlockingRequestsForGuestAsync(int guestId, List<int> occasionIds)
+        {
+            return await _dbContext.Requests
+                .Where(r => r.GuestId == guestId
+                && occasionIds.Contains(r.OccasionId)
+                && ((r.OfferId == null && r.Status == RequestStatus.Open)
+                || r.Status == RequestStatus.Approved))
+                .ToListAsync();
         }
         public async Task SaveChangesAsync()
         {

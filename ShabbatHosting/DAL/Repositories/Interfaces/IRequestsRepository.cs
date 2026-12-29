@@ -23,5 +23,7 @@ namespace DAL.Repositories.Interfaces
         Task<bool> GuestHasActiveRequestForOfferAsync(int guestId,int offerId);
         Task<bool> GuestHasOpenGeneralRequestAsync(int guestId, int occasionId);
         Task<bool> GuestHasApprovedRequestForOccasionAsync(int guestId, int occasionId);
+        Task<List<Request>> GetBlockingRequestsForGuestAsync(int guestId, List<int> occasionIds);
+        Task SaveChangesAsync();
     }
 }
