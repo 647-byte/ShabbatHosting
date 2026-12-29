@@ -3,6 +3,7 @@ using DAL.Entities;
 using DAL.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.Requests;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -179,5 +180,63 @@ namespace BLL.Services
             await _requestsRepository.SaveChangesAsync();
             return _mapper.Map<RequestDto>(request);
         }
-    }
+        public async Task<RequestDto> InviteAsync(int hostId, CreateInvitationDto dto)
+        {
+            var request = await _requestsRepository.GetRequestByIdAsync(dto.GeneralRequestId);
+            if (request == null)
+            {
+                //לזרוק שגיאה שלא נמצאה הבקשה
+            }
+            if (request.Status != RequestStatus.Open || request.OfferId != null)
+            {
+                //לא ניתן להזמין בקשה שאינה פתוחה
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (request.Occasion.StartDate < today)
+            {
+                //מועד הבקשה עבר
+            }
+            var offer = await _offersRepository.GetOfferByIdAsync(dto.OfferId);
+            if (offer == null)
+            {
+                //לזרוק שגיאה שלא נמצאה ההצעה
+            }
+            if (offer.HostId != hostId)
+            {
+                //אין הרשאה, ניתן להזמין רק להצעות האישיות שלך
+            }
+            if (offer.OccasionId != request.OccasionId)
+            {
+                //ההצעה והבקשה למועדים שונים
+            }
+            if (offer.Status != OfferStatus.Open)
+            {
+                //לא ניתן ליצור אירוח להצעה שבוטלה או שקיים לה אירוח
+            }
+            // TODO: לבדוק שההצעה מקבלת את ההרכב של האורח
+            if (await _requestsRepository.GuestHasActiveRequestForOfferAsync(request.GuestId, offer.Id))
+            {
+                //כבר קיימת פנייה בין האורח להצעה
+            }
+            var invitation = new Request
+            {
+                GuestId = request.GuestId,
+                OccasionId = request.OccasionId,
+                OfferId = offer.Id,
+                WantsFridayNight = request.WantsFridayNight,
+                WantsShabbatDay = request.WantsShabbatDay,
+                WantsSeudaShlishit = request.WantsSeudaShlishit,
+                PeopleCount = request.PeopleCount,
+                GuestComposition = request.GuestComposition,
+                IncludesLodging = request.IncludesLodging,
+                Source = RequestSource.HostInvite,
+                Status = RequestStatus.Invited
+            };
+            await _requestsRepository.AddRequestsAsync(new List<Request> { invitation });
+            return _mapper.Map<RequestDto>(invitation);
+
+        }
+
+
+        }
 }
