@@ -3,7 +3,6 @@ using DAL.Entities;
 using DAL.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.Requests;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +34,28 @@ namespace BLL.Services
             if (dto.PeopleCount <= 0)
             {
                 //לזרוק שגיאה שהכמות חייבת להיות לפחות 1
+            }
+        }
+        private void ValidateCanRespond(Request request, int userId)
+        {
+            // מי רשאי לבצע פעולה זו: בקשה ממתינה - המארח, הזמנה - האורח
+            if (request.Status == RequestStatus.Pending)
+            {
+                if (request.Offer!.HostId != userId)
+                {
+                    //אין הרשאה, רק המארח יכול לבצע פעולה זו
+                }
+            }
+            else if (request.Status == RequestStatus.Invited)
+            {
+                if (request.GuestId != userId)
+                {
+                    //אין הרשאה, רק האורח יכול לבצע פעולה זו
+                }
+            }
+            else
+            {
+                //לא ניתן לבצע פעולה זו
             }
         }
         public async Task<RequestDto?> GetRequestByIdAsync(int id)
@@ -243,25 +264,7 @@ namespace BLL.Services
             {
                 //לזרוק שגיאה שהבקשה לא נמצאה
             }
-            // מי רשאי לאשר: בקשה ממתינה - המארח, הזמנה - האורח
-            if (request.Status == RequestStatus.Pending)
-            {
-                if (request.Offer!.HostId != userId)
-                {
-                    //אין הרשאה, רק המארח יכול לאשר בקשה זו
-                }
-            }
-            else if (request.Status == RequestStatus.Invited)
-            {
-                if (request.GuestId != userId)
-                {
-                    //אין הרשאה, רק האורח יכול לאשר הזמנה זו
-                }
-            }
-            else
-            {
-                //לא ניתן לאשר בקשה זו
-            }
+            ValidateCanRespond(request, userId);
             var offer = request.Offer;
             if (offer.Status != OfferStatus.Open)
             {
@@ -299,6 +302,19 @@ namespace BLL.Services
             offer.Status = OfferStatus.Booked;
             offer.UpdatedAt = DateTime.UtcNow;
             // שמירה אחת לכל השינויים יחד
+            await _requestsRepository.SaveChangesAsync();
+        }
+        public async Task RejectAsync(int id,int userId)
+        {
+            var request = await _requestsRepository.GetRequestByIdAsync(id);
+            if (request == null)
+            {
+                //לזרוק שגיאה שהבקשה לא נמצאה
+            }
+            ValidateCanRespond(request, userId);
+            request.Status=RequestStatus.Rejected;
+            request.RespondedAt= DateTime.UtcNow;
+            request.UpdatedAt = DateTime.UtcNow;
             await _requestsRepository.SaveChangesAsync();
         }
     }
