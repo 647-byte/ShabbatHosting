@@ -127,7 +127,7 @@ namespace BLL.Services
             ValidateOfferDetails(dto);
             _mapper.Map(dto,offer);
             offer.UpdatedAt = DateTime.UtcNow;
-            await _offersRepository.UpdateOfferAsync(offer);
+            await _offersRepository.SaveChangesAsync();
             return _mapper.Map<OfferDto>(offer);
         }
         public async Task CancelOfferAsync(int id, int hostId)
@@ -153,7 +153,7 @@ namespace BLL.Services
             offer.Status = OfferStatus.Cancelled;
             offer.UpdatedAt = DateTime.UtcNow;
             // TODO: לסגור את הבקשות הפעילות על ההצעה (אחרי מיזוג הבקשות
-            await _offersRepository.UpdateOfferAsync(offer);
+            await _offersRepository.SaveChangesAsync();
         }
     }
 }

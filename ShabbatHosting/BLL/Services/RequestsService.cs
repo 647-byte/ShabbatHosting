@@ -2,7 +2,6 @@
 using DAL.Entities;
 using DAL.Enums;
 using DAL.Repositories.Interfaces;
-using DTO.Offers;
 using DTO.Requests;
 using System;
 using System.Collections.Generic;
@@ -18,8 +17,8 @@ namespace BLL.Services
         private readonly IOffersRepository _offersRepository;
         private readonly IOccasionsRepository _occasionsRepository;
         private readonly IMapper _mapper;
-        public RequestsService(IRequestsRepository requestsRepository,IMapper mapper,
-            IOffersRepository offersRepository,IOccasionsRepository occasionsRepository)
+        public RequestsService(IRequestsRepository requestsRepository, IMapper mapper,
+            IOffersRepository offersRepository, IOccasionsRepository occasionsRepository)
         {
             _requestsRepository = requestsRepository;
             _offersRepository = offersRepository;
@@ -90,7 +89,7 @@ namespace BLL.Services
                     //לזרוק שגיאה שביום טוב אין סעודה שלישית
                 }
             }
-            if (blocking.Count > 0) 
+            if (blocking.Count > 0)
             {
                 //כבר פרסמת בקשה עבור שבת זו או קיים לך אירוח מאושר לשבת זו
             }
@@ -100,7 +99,7 @@ namespace BLL.Services
                 var request = _mapper.Map<Request>(dto);
                 request.Status = RequestStatus.Open;
                 request.GuestId = guestId;
-                request.OccasionId =occasionId;
+                request.OccasionId = occasionId;
                 requests.Add(request);
             }
             var saved = await _requestsRepository.AddRequestsAsync(requests);
@@ -109,7 +108,7 @@ namespace BLL.Services
         public async Task<RequestDto> CreateRequestForOfferAsync(int guestId, CreateRequestForOfferDto dto)
         {
             ValidateRequestDetails(dto);
-            var offer= await _offersRepository.GetOfferByIdAsync(dto.OfferId);
+            var offer = await _offersRepository.GetOfferByIdAsync(dto.OfferId);
             if (offer == null)
             {
                 //ההצעה אינה נמצאת
@@ -131,11 +130,11 @@ namespace BLL.Services
             //{
             //    //לזרוק שגיאה שלא ניתן שהרכב האירוח אינו מורשה
             //}
-            if(await _requestsRepository.GuestHasActiveRequestForOfferAsync(guestId,dto.OfferId))
+            if (await _requestsRepository.GuestHasActiveRequestForOfferAsync(guestId, dto.OfferId))
             {
                 //כבר קיימת בקשה עבור הצעה זו
             }
-            if(await _requestsRepository.GuestHasApprovedRequestForOccasionAsync(guestId,offer.OccasionId))
+            if (await _requestsRepository.GuestHasApprovedRequestForOccasionAsync(guestId, offer.OccasionId))
             {
                 //כבר קיים לך אירוח מורשה אחר במועד זה
             }
@@ -144,6 +143,40 @@ namespace BLL.Services
             request.OccasionId = offer.OccasionId;
             request.Status = RequestStatus.Pending;
             await _requestsRepository.AddRequestsAsync(new List<Request> { request });
+            return _mapper.Map<RequestDto>(request);
+        }
+        public async Task<RequestDto> UpdateGeneralRequestAsync(int id, int guestId, UpdateGeneralRequestDto dto)
+        {
+            var request = await _requestsRepository.GetRequestByIdAsync(id);
+            if (request == null)
+            {
+                //לזרוק שגיאה שהבקשה לא נמצאה
+            }
+            if (request.GuestId != guestId)
+            {
+                //אין לך גישה לעדכן את פרטי בקשה זו
+            }
+            if (request.Status != RequestStatus.Open)
+            {
+                //  לזרוק שגיאה שלא ניתן לערוך בקשות שאינן פתוחות
+            }
+            if (request.OfferId != null)
+            {
+                //ניתן לערוך רק בקשות כלליות
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (request.Occasion.StartDate < today)
+            {
+                //לזרוק שגיאה שעבר זמן מועד הבקשה
+            }
+            if (dto.WantsSeudaShlishit && request.Occasion.OccasionType == OccasionType.YomTov)
+            {
+                //אין סעודה שלישית בחג שלא חל בשבת
+            }
+            ValidateRequestDetails(dto);
+            _mapper.Map(dto, request);
+            request.UpdatedAt = DateTime.UtcNow;
+            await _requestsRepository.SaveChangesAsync();
             return _mapper.Map<RequestDto>(request);
         }
     }

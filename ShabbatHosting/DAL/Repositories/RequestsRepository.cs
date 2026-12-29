@@ -71,12 +71,6 @@ namespace DAL.Repositories
             await _dbContext.SaveChangesAsync();
             return requests;
         }
-        public async Task<Request> UpdateRequestAsync(Request request)
-        {
-            _dbContext.Update(request);
-            await _dbContext.SaveChangesAsync();
-            return request;
-        }
         public async Task<List<Request>> GetActiveRequestsForOfferAsync(int offerId)
         {
             return await _dbContext.Requests

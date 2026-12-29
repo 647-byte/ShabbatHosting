@@ -48,12 +48,6 @@ namespace DAL.Repositories
             await _dbContext.SaveChangesAsync();
             return offers;
         }
-        public async Task<Offer> UpdateOfferAsync(Offer offer)
-        {
-            _dbContext.Update(offer);
-            await _dbContext.SaveChangesAsync();
-            return offer;
-        }
         public async Task<List<int>> GetOccasionIdsWithHostOffersAsync(int hostId,List<int> occasionIds)
         {
             return await _dbContext.Offers
@@ -62,6 +56,10 @@ namespace DAL.Repositories
                 o.Status != OfferStatus.Cancelled)
                 .Select(o => o.OccasionId)
                 .ToListAsync();
+        }
+        public async Task SaveChangesAsync()
+        {
+            await _dbContext.SaveChangesAsync();
         }
     }
 }

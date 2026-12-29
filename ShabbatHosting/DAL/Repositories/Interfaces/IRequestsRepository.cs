@@ -17,7 +17,6 @@ namespace DAL.Repositories.Interfaces
         Task<List<Request>> GetOpenGeneralRequestsAsync(DateOnly fromDate);
         Task<List<Request>> GetApprovedRequestsByUserAsync(int userId);
         Task<List<Request>> AddRequestsAsync(List<Request> requests);
-        Task<Request> UpdateRequestAsync(Request request);
         Task<List<Request>> GetActiveRequestsForOfferAsync(int offerId);
         Task<List<Request>> GetActiveRequestsByGuestForOccasionAsync(int gusetId, int occasionId);
         Task<bool> GuestHasActiveRequestForOfferAsync(int guestId,int offerId);
