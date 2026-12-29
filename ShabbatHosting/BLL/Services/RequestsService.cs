@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BLL.Services.Interfaces;
 using DAL.Entities;
 using DAL.Enums;
 using DAL.Repositories.Interfaces;
@@ -11,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace BLL.Services
 {
-    public class RequestsService
+    public class RequestsService: IRequestsService
     {
         private readonly IRequestsRepository _requestsRepository;
         private readonly IOffersRepository _offersRepository;
@@ -315,6 +316,45 @@ namespace BLL.Services
             request.Status=RequestStatus.Rejected;
             request.RespondedAt= DateTime.UtcNow;
             request.UpdatedAt = DateTime.UtcNow;
+            await _requestsRepository.SaveChangesAsync();
+        }
+        public async Task CancelAsync(int id, int userId)
+        {
+            var request=await _requestsRepository.GetRequestByIdAsync(id);
+            if(request == null)
+            {
+                //הבקשה לא נמצאה
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            if (request.Occasion.StartDate < today)
+            {
+                // לא ניתן לבטל בקשה שהמועד שלה כבר עבר
+            }
+            bool isGuest = request.GuestId == userId;
+            bool isHost = request.Offer != null && request.Offer.HostId == userId;
+            if (!isGuest && !isHost)
+            {
+                //אין הרשאה לבטל הצעה זו                
+            }
+            bool guestCanCancel = isGuest &&
+                (request.Status == RequestStatus.Open
+                || request.Status == RequestStatus.Pending
+                || request.Status == RequestStatus.Approved);
+            bool hostCanCancel = isHost &&
+                (request.Status == RequestStatus.Invited
+                || request.Status == RequestStatus.Approved);
+            if (!guestCanCancel && !hostCanCancel)
+            {
+                //לא ניתן לבטל בקשה זו
+            }
+            bool wasApproved = request.Status == RequestStatus.Approved;
+            request.Status = RequestStatus.Cancelled;
+            request.UpdatedAt = DateTime.UtcNow;
+            if (wasApproved)
+            {
+                request.Offer.Status = OfferStatus.Open;
+                request.Offer.UpdatedAt = DateTime.UtcNow;
+            }
             await _requestsRepository.SaveChangesAsync();
         }
     }
