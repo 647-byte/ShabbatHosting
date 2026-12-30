@@ -32,6 +32,7 @@ builder.Services.AddScoped<IProfileTypeRepository, ProfileTypeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserLanguageRepository, UserLanguageRepository>();
 builder.Services.AddScoped<IUserPreferredProfileTypeRepository, UserPreferredProfileTypeRepository>();
+builder.Services.AddScoped<IFeedbackRepository, FeedbackRepository>();
 
 //===============BLL====================
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
@@ -44,6 +45,7 @@ builder.Services.AddScoped<IProfileTypeService, ProfileTypeService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserLanguageService, UserLanguageService>();
 builder.Services.AddScoped<IUserPreferredProfileTypeService, UserPreferredProfileTypeService>();
+builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 
 var app = builder.Build();
 
