@@ -27,7 +27,8 @@ namespace ShabbatHosting.Api.Controllers
         [HttpGet("host/{hostId}")]
         public async Task<List<OfferDto>> GetOffersByHost(int hostId)
         {
-           return await _offersService.GetOffersByHostAsync(hostId);
+            // TODO: לקחת מה-JWT
+            return await _offersService.GetOffersByHostAsync(hostId);
         }
         [HttpGet]
         public async Task<List<OfferDto>> GetAvailableOffers()
@@ -37,16 +38,19 @@ namespace ShabbatHosting.Api.Controllers
         [HttpPost]
         public async Task<List<OfferDto>> AddOffers(int hostId, CreateOfferDto dto)
         {
+            // TODO: לקחת מה-JWT
             return await _offersService.AddOffersAsync(hostId, dto);
         }
         [HttpPut("{id}")]
         public async Task<OfferDto> UpdateOffer(int id, int hostId, UpdateOfferDto dto)
         {
+            // TODO: לקחת מה-JWT
             return await _offersService.UpdateOfferAsync(id, hostId, dto);
         }
         [HttpPost("{id}/cancel")]
         public async Task CancelOffer(int id, int hostId)
         {
+            // TODO: לקחת מה-JWT
             await _offersService.CancelOfferAsync(id, hostId);                        
         }
     }

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using DAL.Entities;
 using DTO.Occasions;
 using DTO.Offers;
+using DTO.Requests;
 
 namespace BLL.Mapping
 {
@@ -18,6 +19,11 @@ namespace BLL.Mapping
             CreateMap<Offer,OfferDto>();
             CreateMap<CreateOfferDto, Offer>();
             CreateMap<UpdateOfferDto, Offer>();
+            CreateMap<Request, RequestDto>();
+            CreateMap<CreateGeneralRequestDto, Request>();
+            CreateMap<UpdateGeneralRequestDto, Request>();
+            CreateMap<CreateRequestForOfferDto,Request>();
+            CreateMap<Request, ApprovedHostingDto>();
         }
     }
 }

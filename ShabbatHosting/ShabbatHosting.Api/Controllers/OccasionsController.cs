@@ -10,9 +10,9 @@ namespace ShabbatHosting.Api.Controllers
     public class OccasionsController : ControllerBase
     {
         private readonly IOccasionsService _occasionsService;
-        public OccasionsController(IOccasionsService services)
+        public OccasionsController(IOccasionsService occasionsService)
         {
-            _occasionsService = services;
+            _occasionsService = occasionsService;
         }
         [HttpGet]
         public async Task<List<OccasionDto>> GetOccasions()

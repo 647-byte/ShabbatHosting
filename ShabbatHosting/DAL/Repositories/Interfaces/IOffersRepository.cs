@@ -12,8 +12,8 @@ namespace DAL.Repositories.Interfaces
         Task<Offer?> GetOfferByIdAsync(int id);
         Task<List<Offer>> GetOffersByHostAsync(int hostId);
         Task<List<Offer>> GetAvailableOffersAsync(DateOnly fromDate);
-        Task<bool> HostHasOfferForOccasionAsync(int hostId, int occasionId);
+        Task<List<int>> GetOccasionIdsWithHostOffersAsync(int hostId, List<int> occasionIds);
         Task<List<Offer>> AddOffersAsync(List<Offer> offers);
-        Task<Offer> UpdateOfferAsync(Offer offer);
+        Task SaveChangesAsync();
     }
 }

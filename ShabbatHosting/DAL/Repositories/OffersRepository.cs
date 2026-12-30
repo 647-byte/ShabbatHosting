@@ -42,24 +42,24 @@ namespace DAL.Repositories
                 .OrderBy(o => o.Occasion.StartDate)
                 .ToListAsync();
         }
-        public async Task<bool> HostHasOfferForOccasionAsync(int hostId,int occasionId)
-        {
-            return await _dbContext.Offers
-                .AnyAsync(o => o.HostId == hostId &&
-                o.OccasionId == occasionId &&
-                o.Status != OfferStatus.Cancelled);    
-        }
         public async Task<List<Offer>> AddOffersAsync(List<Offer> offers)
         {
             await _dbContext.AddRangeAsync(offers);
             await _dbContext.SaveChangesAsync();
             return offers;
         }
-        public async Task<Offer> UpdateOfferAsync(Offer offer)
+        public async Task<List<int>> GetOccasionIdsWithHostOffersAsync(int hostId,List<int> occasionIds)
         {
-            _dbContext.Update(offer);
+            return await _dbContext.Offers
+                .Where(o=>o.HostId==hostId &&
+                occasionIds.Contains(o.OccasionId) &&
+                o.Status != OfferStatus.Cancelled)
+                .Select(o => o.OccasionId)
+                .ToListAsync();
+        }
+        public async Task SaveChangesAsync()
+        {
             await _dbContext.SaveChangesAsync();
-            return offer;
         }
     }
 }

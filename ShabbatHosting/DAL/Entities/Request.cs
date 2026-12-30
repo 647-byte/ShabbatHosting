@@ -24,6 +24,7 @@ namespace DAL.Entities
         public bool WantsShabbatDay {  get; set; }
         public bool WantsSeudaShlishit { get; set; }
         public int PeopleCount { get; set; }
+        public GuestComposition GuestComposition { get; set; }
         public bool IncludesLodging { get; set; }
         public string? Message { get; set; }
         public RequestSource Source { get; set; } = RequestSource.Direct;

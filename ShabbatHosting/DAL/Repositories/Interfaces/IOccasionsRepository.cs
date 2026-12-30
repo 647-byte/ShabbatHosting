@@ -10,5 +10,6 @@ namespace DAL.Repositories.Interfaces
     {
         Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate);
         Task<Occasion?> GetOccasionByIdAsync(int id);
+        Task<List<Occasion>> GetOccasionsByIdsAsync(List<int> ids);
     }
 }

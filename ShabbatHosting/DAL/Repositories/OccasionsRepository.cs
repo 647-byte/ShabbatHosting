@@ -10,10 +10,10 @@ namespace DAL.Repositories
 {
     public class OccasionsRepository:IOccasionsRepository
     {
-        private ShabbatHostingDbContext _dbContext;
-        public OccasionsRepository(ShabbatHostingDbContext context)
+        private readonly ShabbatHostingDbContext _dbContext;
+        public OccasionsRepository(ShabbatHostingDbContext dbContext)
         {
-            this._dbContext = context;
+            this._dbContext = dbContext;
         }
         public async Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate)
         {
@@ -22,6 +22,12 @@ namespace DAL.Repositories
         public async Task<Occasion?> GetOccasionByIdAsync(int id)
         {
             return await _dbContext.Occasions.FirstOrDefaultAsync(o=>o.Id == id);
+        }
+        public async Task<List<Occasion>> GetOccasionsByIdsAsync(List<int> ids)
+        {
+            return await _dbContext.Occasions
+                .Where(o => ids.Contains(o.Id))
+                .ToListAsync();
         }
     }
 }

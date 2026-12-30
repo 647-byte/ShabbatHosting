@@ -16,11 +16,13 @@ namespace BLL.Services
     {
         private readonly IOffersRepository _offersRepository;
         private readonly IOccasionsRepository _occasionsRepository;
+        private readonly IRequestsRepository _requestsRepository;
         private readonly IMapper _mapper;
-        public OffersService(IOffersRepository offersRepository, IOccasionsRepository occasionsRepository, IMapper mapper)
+        public OffersService(IOffersRepository offersRepository, IOccasionsRepository occasionsRepository, IMapper mapper, IRequestsRepository requestsRepository)
         {
             this._offersRepository = offersRepository;
             this._occasionsRepository = occasionsRepository;
+            _requestsRepository = requestsRepository;
             this._mapper = mapper;
         }
         private void ValidateOfferDetails(OfferDetailsDto dto)
@@ -67,14 +69,19 @@ namespace BLL.Services
             {
                 //לזרוק שגיאה שחייב לבחור לפחות מועד אחד
             }
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            foreach (var occasionId in occasionIds)
+            var occasions = await _occasionsRepository.GetOccasionsByIdsAsync(occasionIds);
+            if (occasions.Count != occasionIds.Count)
             {
-                var occasion = await _occasionsRepository.GetOccasionByIdAsync(occasionId);
-                if (occasion == null)
-                {
-                    //לזרוק שגיאה שאין מועד כזה
-                }
+                //אחד המועדים לא נמצא
+            }
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var taken = await _offersRepository.GetOccasionIdsWithHostOffersAsync(hostId, occasionIds);
+            if (taken.Count > 0)
+            {
+                //כבר פרסמת הצעה לאחד המועדים
+            }
+            foreach (var occasion in occasions)
+            {
                 if (occasion.StartDate < today)
                 {
                     //לזרוק שגיאה שהתאריך של המועד כבר עבר
@@ -82,12 +89,7 @@ namespace BLL.Services
                 if (dto.HasSeudaShlishit && occasion.OccasionType == OccasionType.YomTov)
                 {
                     //לזרוק שגיאה שאין סעודה שלישית בחג שלא חל בשבת
-                }
-                bool existOffer = await _offersRepository.HostHasOfferForOccasionAsync(hostId,occasionId );
-                if (existOffer)
-                {
-                    //לזרוק שגיאה שכבר קיימת לו הצעה למועד זה
-                }                
+                }             
             }
             List<Offer> offers = new();
             foreach(var occasionId in occasionIds)
@@ -127,7 +129,7 @@ namespace BLL.Services
             ValidateOfferDetails(dto);
             _mapper.Map(dto,offer);
             offer.UpdatedAt = DateTime.UtcNow;
-            await _offersRepository.UpdateOfferAsync(offer);
+            await _offersRepository.SaveChangesAsync();
             return _mapper.Map<OfferDto>(offer);
         }
         public async Task CancelOfferAsync(int id, int hostId)
@@ -152,8 +154,14 @@ namespace BLL.Services
             }
             offer.Status = OfferStatus.Cancelled;
             offer.UpdatedAt = DateTime.UtcNow;
-            // TODO: לסגור את הבקשות הפעילות על ההצעה (אחרי מיזוג הבקשות
-            await _offersRepository.UpdateOfferAsync(offer);
+            var requests = await _requestsRepository.GetRequestsForOfferByStatusesAsync(id,
+                RequestStatus.Approved, RequestStatus.Invited, RequestStatus.Pending);
+            foreach (var r in requests) 
+            {
+                r.Status = r.Status == RequestStatus.Approved ? RequestStatus.Cancelled : RequestStatus.Closed;
+                r.UpdatedAt = DateTime.UtcNow;
+            }
+            await _offersRepository.SaveChangesAsync();
         }
     }
 }
