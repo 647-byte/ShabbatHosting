@@ -4,12 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace DTO.Offers
 {
-    public enum ApprovalStatus: byte
+    public class UpdateOfferDto:OfferDetailsDto
     {
-        Pending = 1,
-        Approved = 2,
-        Rejected = 3
+
     }
 }
