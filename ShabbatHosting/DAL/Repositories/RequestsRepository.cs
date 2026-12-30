@@ -71,13 +71,6 @@ namespace DAL.Repositories
             await _dbContext.SaveChangesAsync();
             return requests;
         }
-        public async Task<List<Request>> GetActiveRequestsForOfferAsync(int offerId)
-        {
-            return await _dbContext.Requests
-                .Where(r => r.OfferId == offerId &&
-                (r.Status == RequestStatus.Pending || r.Status == RequestStatus.Invited))
-                .ToListAsync();
-        }
         public async Task<List<Request>> GetActiveRequestsByGuestForOccasionAsync(int guestId, int occasionId)
         {
             return await _dbContext.Requests
@@ -107,6 +100,12 @@ namespace DAL.Repositories
                 && occasionIds.Contains(r.OccasionId)
                 && ((r.OfferId == null && r.Status == RequestStatus.Open)
                 || r.Status == RequestStatus.Approved))
+                .ToListAsync();
+        }
+        public async Task<List<Request>> GetRequestsForOfferByStatusesAsync(int offerId, params RequestStatus[] statuses)
+        {
+            return await _dbContext.Requests
+                .Where(r => r.OfferId == offerId && statuses.Contains(r.Status))
                 .ToListAsync();
         }
         public async Task SaveChangesAsync()

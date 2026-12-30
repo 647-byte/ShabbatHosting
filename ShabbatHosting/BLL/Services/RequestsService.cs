@@ -282,7 +282,8 @@ namespace BLL.Services
                 //לאורח כבר יש אירוח מאושר במועד זה
             }
             // סוגרים את שאר הבקשות הפעילות להצעה הזו
-            var otherOfferRequests = await _requestsRepository.GetActiveRequestsForOfferAsync(offer.Id);
+            var otherOfferRequests = await _requestsRepository.GetRequestsForOfferByStatusesAsync(
+    offer.Id, RequestStatus.Pending, RequestStatus.Invited);
             foreach (var other in otherOfferRequests.Where(r => r.Id != request.Id))
             {
                 other.Status = RequestStatus.Closed;

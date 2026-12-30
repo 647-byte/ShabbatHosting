@@ -21,10 +21,12 @@ builder.Services.AddDbContext<ShabbatHostingDbContext>(
 //===============DAL====================
 builder.Services.AddScoped<IOccasionsRepository, OccasionsRepository>();
 builder.Services.AddScoped<IOffersRepository, OffersRepository>();
+builder.Services.AddScoped<IRequestsRepository, RequestsRepository>();
 //===============BLL====================
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
 builder.Services.AddScoped<IOccasionsService, OccasionsService>();
 builder.Services.AddScoped<IOffersService, OffersService>();
+builder.Services.AddScoped<IRequestsService, RequestsService>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

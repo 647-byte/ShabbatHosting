@@ -16,11 +16,13 @@ namespace BLL.Services
     {
         private readonly IOffersRepository _offersRepository;
         private readonly IOccasionsRepository _occasionsRepository;
+        private readonly IRequestsRepository _requestsRepository;
         private readonly IMapper _mapper;
-        public OffersService(IOffersRepository offersRepository, IOccasionsRepository occasionsRepository, IMapper mapper)
+        public OffersService(IOffersRepository offersRepository, IOccasionsRepository occasionsRepository, IMapper mapper, IRequestsRepository requestsRepository)
         {
             this._offersRepository = offersRepository;
             this._occasionsRepository = occasionsRepository;
+            _requestsRepository = requestsRepository;
             this._mapper = mapper;
         }
         private void ValidateOfferDetails(OfferDetailsDto dto)
@@ -152,7 +154,13 @@ namespace BLL.Services
             }
             offer.Status = OfferStatus.Cancelled;
             offer.UpdatedAt = DateTime.UtcNow;
-            // TODO: לסגור את הבקשות הפעילות על ההצעה (אחרי מיזוג הבקשות
+            var requests = await _requestsRepository.GetRequestsForOfferByStatusesAsync(id,
+                RequestStatus.Approved, RequestStatus.Invited, RequestStatus.Pending);
+            foreach (var r in requests) 
+            {
+                r.Status = r.Status == RequestStatus.Approved ? RequestStatus.Cancelled : RequestStatus.Closed;
+                r.UpdatedAt = DateTime.UtcNow;
+            }
             await _offersRepository.SaveChangesAsync();
         }
     }
