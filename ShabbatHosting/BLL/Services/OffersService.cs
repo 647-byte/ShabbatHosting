@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using BLL.Services.Interfaces;
 using DAL.Entities;
-using DAL.Enums;
+using Common.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.Offers;
 using System;

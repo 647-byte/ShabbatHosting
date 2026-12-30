@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum OccasionType: byte
+    public enum ApprovalStatus: byte
     {
-        Shabbat = 1,
-        YomTov = 2,
-        ShabbatYomTov = 3
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
     }
 }

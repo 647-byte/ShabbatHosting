@@ -1,5 +1,5 @@
 ﻿using DAL.Entities;
-using DAL.Enums;
+using Common.Enums;
 using DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System;
