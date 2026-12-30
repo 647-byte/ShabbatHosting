@@ -253,6 +253,9 @@ namespace DAL.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte>("GuestComposition")
+                        .HasColumnType("tinyint");
+
                     b.Property<int>("GuestId")
                         .HasColumnType("int");
 

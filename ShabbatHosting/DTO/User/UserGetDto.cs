@@ -1,4 +1,4 @@
-﻿using DAL.Enums;
+﻿using Common.Enums;
 
 namespace DTO.User
 {

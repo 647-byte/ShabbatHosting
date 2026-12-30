@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using DAL.Enums;
+using Common.Enums;
 
 namespace DTO.User
 {

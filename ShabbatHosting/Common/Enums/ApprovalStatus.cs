@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum RequestSource: byte
+    public enum ApprovalStatus: byte
     {
-        Direct = 1,
-        Algorithm = 2,
-        HostInvite = 3
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
     }
 }

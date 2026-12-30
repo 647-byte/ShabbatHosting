@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum GuestComposition: byte
+    public enum OfferStatus: byte
     {
-        Male = 1,
-        Female = 2,
-        Family = 3
+        Open = 1,
+        Booked = 2,
+        Cancelled = 3
     }
 }

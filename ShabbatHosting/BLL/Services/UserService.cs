@@ -2,7 +2,7 @@
 using System.Text;
 using BLL.Services.Interfaces;
 using DAL.Entities;
-using DAL.Enums;
+using Common.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.User;
 

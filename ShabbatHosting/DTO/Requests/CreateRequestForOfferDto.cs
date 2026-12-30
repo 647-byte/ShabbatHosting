@@ -4,12 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace DTO.Requests
 {
-    public enum OfferStatus: byte
+    public class CreateRequestForOfferDto:RequestDetailsDto
     {
-        Open = 1,
-        Booked = 2,
-        Cancelled = 3
+        public int OfferId { get; set; }
     }
 }
