@@ -43,10 +43,6 @@ namespace BLL.Services
         public async Task<OfferDto?> GetOfferByIdAsync(int id)
         {
             var result=await _offersRepository.GetOfferByIdAsync(id);
-            if (result == null)
-            {
-                //לטפל בשגיאה
-            }
             return _mapper.Map<OfferDto?>(result);
             
         }
