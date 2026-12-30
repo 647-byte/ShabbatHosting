@@ -10,10 +10,10 @@ namespace DAL.Repositories
 {
     public class OccasionsRepository:IOccasionsRepository
     {
-        private ShabbatHostingDbContext _dbContext;
-        public OccasionsRepository(ShabbatHostingDbContext context)
+        private readonly ShabbatHostingDbContext _dbContext;
+        public OccasionsRepository(ShabbatHostingDbContext dbContext)
         {
-            this._dbContext = context;
+            this._dbContext = dbContext;
         }
         public async Task<List<Occasion>> GetOccasionsAsync(DateOnly fromDate)
         {
