@@ -1,4 +1,4 @@
-﻿using DAL.Enums;
+﻿using Common.Enums;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

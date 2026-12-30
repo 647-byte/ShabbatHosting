@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using BLL.Services.Interfaces;
 using DAL.Entities;
-using DAL.Enums;
+using Common.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.Offers;
 using System;
@@ -43,10 +43,6 @@ namespace BLL.Services
         public async Task<OfferDto?> GetOfferByIdAsync(int id)
         {
             var result=await _offersRepository.GetOfferByIdAsync(id);
-            if (result == null)
-            {
-                //לטפל בשגיאה
-            }
             return _mapper.Map<OfferDto?>(result);
             
         }

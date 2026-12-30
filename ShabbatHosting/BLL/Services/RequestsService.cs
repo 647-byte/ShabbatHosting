@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using BLL.Services.Interfaces;
 using DAL.Entities;
-using DAL.Enums;
+using Common.Enums;
 using DAL.Repositories.Interfaces;
 using DTO.Requests;
 using System;
@@ -36,6 +36,10 @@ namespace BLL.Services
             {
                 //לזרוק שגיאה שהכמות חייבת להיות לפחות 1
             }
+            if (!Enum.IsDefined(dto.GuestComposition))
+            {
+                //לזרוק שגיאה שסוג ההרכב לא קיים
+            }
         }
         private void ValidateCanRespond(Request request, int userId)
         {
@@ -59,10 +63,19 @@ namespace BLL.Services
                 //לא ניתן לבצע פעולה זו
             }
         }
-        public async Task<RequestDto?> GetRequestByIdAsync(int id)
+        private bool IsCompositionAccepted(Offer offer, GuestComposition guestComposition)
         {
-            var request = await _requestsRepository.GetRequestByIdAsync(id);
-            return _mapper.Map<RequestDto?>(request);
+            switch (guestComposition)
+            {
+                case GuestComposition.Male:
+                    return offer.AcceptsMale;
+                case GuestComposition.Female:
+                    return offer.AcceptsFemale;
+                case GuestComposition.Family:
+                    return offer.AcceptsFamily;
+                default: 
+                    return false;
+            }
         }
         public async Task<List<RequestDto>> GetRequestsByGuestAsync(int guestId)
         {
@@ -149,10 +162,10 @@ namespace BLL.Services
             {
                 //לא קיימת סעודה שלישית ביום טוב
             }
-            //if (!offer.GuestComposition.contain(dto.GuestComposition))
-            //{
-            //    //לזרוק שגיאה שלא ניתן שהרכב האירוח אינו מורשה
-            //}
+            if (!IsCompositionAccepted(offer, dto.GuestComposition))
+            {
+                //לזרוק שגיאה שההצעה לא מתאימה להרכב האורחים
+            }
             if (await _requestsRepository.GuestHasActiveRequestForOfferAsync(guestId, dto.OfferId))
             {
                 //כבר קיימת בקשה עבור הצעה זו
@@ -235,7 +248,10 @@ namespace BLL.Services
             {
                 //לא ניתן ליצור אירוח להצעה שבוטלה או שקיים לה אירוח
             }
-            // TODO: לבדוק שההצעה מקבלת את ההרכב של האורח
+            if (!IsCompositionAccepted(offer, request.GuestComposition))
+            {
+                //לזרוק שגיאה שההצעה לא מתאימה להרכב האורחים
+            }
             if (await _requestsRepository.GuestHasActiveRequestForOfferAsync(request.GuestId, offer.Id))
             {
                 //כבר קיימת פנייה בין האורח להצעה
@@ -276,7 +292,10 @@ namespace BLL.Services
             {
                 //המועד כבר עבר
             }
-            // TODO: לבדוק שההצעה מקבלת את ההרכב של האורח
+            if (!IsCompositionAccepted(offer, request.GuestComposition))
+            {
+                //לזרוק שגיאה שההצעה לא מתאימה להרכב האורחים
+            }
             if (await _requestsRepository.GuestHasApprovedRequestForOccasionAsync(request.GuestId, request.OccasionId))
             {
                 //לאורח כבר יש אירוח מאושר במועד זה

@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum UserRole:byte
+    public enum GuestComposition: byte
     {
-        Host = 1,
-        Guest = 2,
-        Admin = 3
+        Male = 1,
+        Female = 2,
+        Family = 3
     }
 }

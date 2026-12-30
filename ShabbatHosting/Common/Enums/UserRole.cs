@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum RequestSource: byte
+    public enum UserRole:byte
     {
-        Direct = 1,
-        Algorithm = 2,
-        HostInvite = 3
+        Host = 1,
+        Guest = 2,
+        Admin = 3
     }
 }

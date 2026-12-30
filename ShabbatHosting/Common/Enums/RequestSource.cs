@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum OfferStatus: byte
+    public enum RequestSource: byte
     {
-        Open = 1,
-        Booked = 2,
-        Cancelled = 3
+        Direct = 1,
+        Algorithm = 2,
+        HostInvite = 3
     }
 }

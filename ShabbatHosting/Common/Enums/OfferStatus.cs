@@ -4,12 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace DAL.Enums
+namespace Common.Enums
 {
-    public enum ApprovalStatus: byte
+    public enum OfferStatus: byte
     {
-        Pending = 1,
-        Approved = 2,
-        Rejected = 3
+        Open = 1,
+        Booked = 2,
+        Cancelled = 3
     }
 }

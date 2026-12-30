@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Common.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -27,8 +28,7 @@ namespace DTO.Offers
         public bool AcceptsFamily { get; set; }
         public bool IncludesLodging { get; set; }
         public string? Notes { get; set; }
-        //לשאול את המטרה לגבי ב ENUMS 
-        //public OfferStatus Status { get; set; }
+        public OfferStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
     }
