@@ -1,8 +1,6 @@
 using BLL.Services;
 using BLL.Services.Interfaces;
 using BLL.Mapping;
-using BLL.Services;
-using BLL.Services.Interfaces;
 using DAL;
 using DAL.Repositories;
 using DAL.Repositories.Interfaces;
@@ -18,6 +16,7 @@ builder.Services.AddControllers()
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
 //==========sql server==============
 builder.Services.AddDbContext<ShabbatHostingDbContext>(
     options => options.UseSqlServer(
@@ -30,6 +29,9 @@ builder.Services.AddScoped<IRequestsRepository, RequestsRepository>();
 builder.Services.AddScoped<ICityRepository, CityRepository>();
 builder.Services.AddScoped<ILanguageRepository, LanguageRepository>();
 builder.Services.AddScoped<IProfileTypeRepository, ProfileTypeRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserLanguageRepository, UserLanguageRepository>();
+builder.Services.AddScoped<IUserPreferredProfileTypeRepository, UserPreferredProfileTypeRepository>();
 
 //===============BLL====================
 builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile));
@@ -39,6 +41,9 @@ builder.Services.AddScoped<IRequestsService, RequestsService>();
 builder.Services.AddScoped<ICityService, CityService>();
 builder.Services.AddScoped<ILanguageService, LanguageService>();
 builder.Services.AddScoped<IProfileTypeService, ProfileTypeService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserLanguageService, UserLanguageService>();
+builder.Services.AddScoped<IUserPreferredProfileTypeService, UserPreferredProfileTypeService>();
 
 var app = builder.Build();
 
