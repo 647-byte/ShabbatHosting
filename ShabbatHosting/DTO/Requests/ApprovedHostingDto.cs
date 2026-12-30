@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Common.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,6 @@ namespace DTO.Requests
 {
     public class ApprovedHostingDto
     {
-        //לבדוק מה לעשות לגבי כל ה ENUMS שקיימים בקוד המקורי
         public int Id { get; set; }
         public string GuestFullName { get; set; }
         public string GuestPhone { get; set; }
@@ -17,7 +17,7 @@ namespace DTO.Requests
         public string? GuestProfileTypeName { get; set; }
         public int OccasionId { get; set; }
         public string OccasionName { get; set; }
-        //public OccasionType OccasionType { get; set; }
+        public OccasionType OccasionType { get; set; }
         public DateOnly OccasionStartDate { get; set; }
         public TimeOnly? OccasionCandleLightingTime { get; set; }
         public TimeOnly? OccasionHavdalahTime { get; set; }
@@ -31,7 +31,7 @@ namespace DTO.Requests
         public bool WantsShabbatDay { get; set; }
         public bool WantsSeudaShlishit { get; set; }
         public int PeopleCount { get; set; }
-        //public GuestComposition GuestComposition { get; set; }
+        public GuestComposition GuestComposition { get; set; }
         public bool IncludesLodging { get; set; }
         public string? Message { get; set; }
         public DateTime? RespondedAt { get; set; }

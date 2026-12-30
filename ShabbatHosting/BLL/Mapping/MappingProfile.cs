@@ -19,11 +19,13 @@ namespace BLL.Mapping
             CreateMap<Offer,OfferDto>();
             CreateMap<CreateOfferDto, Offer>();
             CreateMap<UpdateOfferDto, Offer>();
-            CreateMap<Request, RequestDto>();
+            CreateMap<Request, RequestDto>()
+                .ForMember(d=>d.OccasionType,o=>o.MapFrom(s=>s.Occasion.OccasionType));
             CreateMap<CreateGeneralRequestDto, Request>();
             CreateMap<UpdateGeneralRequestDto, Request>();
             CreateMap<CreateRequestForOfferDto,Request>();
-            CreateMap<Request, ApprovedHostingDto>();
+            CreateMap<Request, ApprovedHostingDto>()
+                .ForMember(d => d.OccasionType, o => o.MapFrom(s => s.Occasion.OccasionType));
         }
     }
 }
